@@ -467,6 +467,8 @@
 
       submitBtn.disabled = true;
       submitLabel.textContent = 'Sending…';
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       try {
         const res = await fetch(FORM_ENDPOINT, {
           method: 'POST',
@@ -479,20 +481,37 @@
             message: data.message,
             _subject: `Website enquiry: ${data.subject}`,
             _replyto: data.email,
-            _template: 'table'
-          })
+            _template: 'table',
+            _captcha: 'false'
+          }),
+          signal: controller.signal
         });
-        const result = await res.json();
+        let result = {};
+        try { result = await res.json(); } catch (_) { /* a non-JSON response is still a failure */ }
         if (!res.ok || result.success === false || result.success === 'false') {
-          throw new Error(result.message || 'Request failed');
+          throw new Error(result.message || `Mail service returned ${res.status}`);
         }
         form.reset();
         showStatus('success', 'Thank you. Your message has been sent to Exane Energy Limited. Our team will get back to you shortly.');
         window.alert('Thank you! Your message has been submitted successfully. Our team will get back to you shortly.');
       } catch (err) {
-        showStatus('error', `Sorry, your message could not be sent right now. Please email us directly at <a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a> or call <a href="tel:+2349032095767">+234 (0) 9032095767</a>.`);
-        window.alert(`Sorry, your message could not be sent. Please email us at ${COMPANY_EMAIL}.`);
+        const reason = err && err.name === 'AbortError'
+          ? 'The mail service did not respond in time.'
+          : (err && err.message ? err.message : 'An unknown error occurred.');
+        const safeReason = String(reason).replace(/[&<>"']/g, (c) => (
+          { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+        const mailBody =
+          `Name: ${data.fullName}\nEmail: ${data.email}\nPhone: ${data.phone || '—'}\n\n${data.message}`;
+        const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(mailBody)}`;
+        showStatus('error',
+          `Sorry, your message could not be sent. <small>(${safeReason})</small> ` +
+          `Please <a href="${mailto}">send it by email</a>, email us directly at ` +
+          `<a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a>, or call ` +
+          `<a href="tel:+2349032095767">+234 (0) 9032095767</a>.`);
+        window.alert(`Sorry, your message could not be sent (${reason}). Please email us at ${COMPANY_EMAIL}.`);
       } finally {
+        clearTimeout(timeoutId);
         submitBtn.disabled = false;
         submitLabel.textContent = 'Submit Message';
       }
