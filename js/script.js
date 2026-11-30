@@ -413,7 +413,7 @@
           form.reset();
           showStatus('success', 'Thank you. Your message has been sent to Exane Energy Limited. Our team will get back to you shortly.');
         } catch (err) {
-          showStatus('error', `Sorry, your message could not be sent right now. Please email us directly at <a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a> or call <a href="tel:+2348011111111">+234 (0) 801 111 1111</a>.`);
+          showStatus('error', `Sorry, your message could not be sent right now. Please email us directly at <a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a> or call <a href="tel:+2349032095767">+234 (0) 9032095767</a>.`);
         } finally {
           submitBtn.disabled = false;
           submitLabel.textContent = 'Submit Message';

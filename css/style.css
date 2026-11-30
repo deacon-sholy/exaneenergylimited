@@ -643,7 +643,7 @@ p + p { margin-top: 1rem; }
 .pillars__grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 .pillar {
   position: relative;
@@ -1384,9 +1384,100 @@ nav.footer__col a:hover { padding-left: 6px; }
 @keyframes scrollWheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
 @keyframes fadeUp      { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
+/* 18b. COMPANY PROFILE CONTENT =========================================== */
+.numbered-list {
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem 2.5rem;
+  list-style: none;
+}
+.numbered-list li {
+  counter-increment: step;
+  position: relative;
+  padding: 1rem 0 1rem 3rem;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.75;
+  color: var(--text);
+}
+.numbered-list li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0; top: 1.05rem;
+  font-family: var(--f-sub);
+  font-weight: 800;
+  font-size: .82rem;
+  color: var(--cyan);
+}
+.numbered-list strong { color: var(--navy-dark); }
+
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 2rem;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.facts-grid > div { background: var(--white); padding: 1.2rem 1.4rem; }
+.facts-grid dt {
+  font-family: var(--f-sub);
+  font-weight: 800;
+  font-size: .76rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+.facts-grid dd {
+  margin: .4rem 0 0;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--navy-dark);
+}
+
+.profile-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem;
+}
+.profile-columns--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-columns h3 {
+  font-family: var(--f-sub);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: .9rem;
+}
+.profile-columns p { line-height: 1.8; color: var(--text); }
+.profile-subhead {
+  margin: 2.5rem 0 .5rem;
+  font-family: var(--f-sub);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.profile-note { margin-top: 1.2rem; line-height: 1.8; color: var(--text); }
+.profile-note strong { color: var(--navy-dark); }
+.profile-list { list-style: none; display: grid; gap: .7rem; }
+.profile-list li {
+  position: relative;
+  padding-left: 1.5rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+.profile-list li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: .7rem;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
 /* 19. RESPONSIVE ========================================================== */
 @media (max-width: 1200px) {
   .services__grid { grid-template-columns: repeat(3, 1fr); }
+  .pillars__grid { grid-template-columns: repeat(3, 1fr); }
   .nav { gap: 1.2rem; }
   .nav__link { padding-inline: .6rem; font-size: .78rem; }
   .nav__link::after { left: .6rem; right: .6rem; }
@@ -1455,6 +1546,7 @@ nav.footer__col a:hover { padding-left: 6px; }
   .values__grid { grid-template-columns: repeat(2, 1fr); }
   .section-head--split { grid-template-columns: 1fr; gap: 0; }
   .section-head--split .section-intro { margin-top: 1rem; }
+  .numbered-list, .facts-grid, .profile-columns, .profile-columns--two { grid-template-columns: 1fr; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
   .hero__overlay { background: linear-gradient(180deg, rgba(6,26,44,.7) 0%, rgba(0,59,112,.7) 50%, rgba(6,26,44,.92) 100%); }
 }
