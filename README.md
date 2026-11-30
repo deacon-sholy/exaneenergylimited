@@ -36,9 +36,9 @@ Then open <http://127.0.0.1:4173/>. In VS Code, you can also run the
 - Review the privacy, cookie, and accessibility pages for accuracy and have
   legal or compliance advisers review them as appropriate.
 - Confirm the company's contact details, map location, and website content.
-- The contact form currently falls back to opening the visitor's email app.
-  To send submissions to a form provider or API instead, configure
-  `FORM_ENDPOINT` in `js/script.js`.
+- The contact form submits through FormSubmit to `info@exaneenergylimited.com`.
+  The recipient must confirm FormSubmit's activation email before submissions
+  are delivered.
 - Deploy the project as a static website by uploading the site files and
   folders to your web host.
 

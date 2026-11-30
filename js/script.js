@@ -24,14 +24,11 @@
 
   /**
    * CONTACT FORM DELIVERY
-   * There is no backend in this static site. To deliver messages directly,
-   * create a form endpoint (e.g. Formspree, Basin, Getform or your own API)
-   * and paste its URL below. It must accept a JSON POST.
-   * While empty, the form opens the visitor's email client with the message
-   * pre-filled and addressed to info@exaneenergy.com — nothing is "faked".
+   * FormSubmit delivers submissions from this static site to the configured
+   * company inbox. If delivery fails, the form offers a direct email fallback.
    */
-  const FORM_ENDPOINT = '';
-  const COMPANY_EMAIL = 'info@exaneenergy.com';
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/info@exaneenergylimited.com';
+  const COMPANY_EMAIL = 'info@exaneenergylimited.com';
   const SLIDE_INTERVAL = 6000;
 
   const $  = (sel, ctx = document) => ctx.querySelector(sel);
@@ -468,37 +465,37 @@
 
       const data = Object.fromEntries(inputs.map((i) => [i.name, i.value.trim()]));
 
-      // Option A: a real form endpoint has been configured
-      if (FORM_ENDPOINT) {
-        submitBtn.disabled = true;
-        submitLabel.textContent = 'Sending…';
-        try {
-          const res = await fetch(FORM_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify(data)
-          });
-          if (!res.ok) throw new Error('Request failed');
-          form.reset();
-          showStatus('success', 'Thank you. Your message has been sent to Exane Energy Limited. Our team will get back to you shortly.');
-        } catch (err) {
-          showStatus('error', `Sorry, your message could not be sent right now. Please email us directly at <a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a> or call <a href="tel:+2349032095767">+234 (0) 9032095767</a>.`);
-        } finally {
-          submitBtn.disabled = false;
-          submitLabel.textContent = 'Submit Message';
+      submitBtn.disabled = true;
+      submitLabel.textContent = 'Sending…';
+      try {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            name: data.fullName,
+            email: data.email,
+            phone: data.phone,
+            subject: data.subject,
+            message: data.message,
+            _subject: `Website enquiry: ${data.subject}`,
+            _replyto: data.email,
+            _template: 'table'
+          })
+        });
+        const result = await res.json();
+        if (!res.ok || result.success === false || result.success === 'false') {
+          throw new Error(result.message || 'Request failed');
         }
-        return;
+        form.reset();
+        showStatus('success', 'Thank you. Your message has been sent to Exane Energy Limited. Our team will get back to you shortly.');
+        window.alert('Thank you! Your message has been submitted successfully. Our team will get back to you shortly.');
+      } catch (err) {
+        showStatus('error', `Sorry, your message could not be sent right now. Please email us directly at <a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a> or call <a href="tel:+2349032095767">+234 (0) 9032095767</a>.`);
+        window.alert(`Sorry, your message could not be sent. Please email us at ${COMPANY_EMAIL}.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitLabel.textContent = 'Submit Message';
       }
-
-      // Option B (default): no backend — hand the message to the visitor's email client
-      const body =
-        `Name: ${data.fullName}\nEmail: ${data.email}\nPhone: ${data.phone || '—'}\n\n${data.message}`;
-      const mailto = `mailto:${COMPANY_EMAIL}?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailto;
-      showStatus('info',
-        `Your email application should now open with your message ready to send to <strong>${COMPANY_EMAIL}</strong>. ` +
-        `Please press <em>Send</em> in your email app to complete delivery. ` +
-        `If nothing opened, <a href="${mailto}">click here</a> or email us directly.`);
     });
   }
 
