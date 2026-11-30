@@ -66,7 +66,10 @@
 
     header.classList.toggle('is-scrolled', y > 40);
     if (progress) progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
-    if (toTop) toTop.classList.toggle('is-visible', y > window.innerHeight * 0.8);
+    if (toTop) {
+      toTop.classList.toggle('is-visible', y > window.innerHeight * 0.8);
+      toTop.style.setProperty('--progress', (max > 0 ? (y / max) * 100 : 0).toFixed(1));
+    }
 
     updateParallax();
     ticking = false;
@@ -285,6 +288,72 @@
     revealEls.forEach((el) => revealObserver.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  /* 8b. STAGGERED CONTAINER CHILDREN ===================================== */
+  // Lists and content grids animate their items in sequence once in view.
+  const staggerSelectors = [
+    '.facts-grid', '.about__chain', '.hse__list', '.numbered-list',
+    '.profile-columns', '.profile-list', '.contact__list', '.footer__grid'
+  ];
+  staggerSelectors.forEach((selector) => {
+    $$(selector).forEach((container) => {
+      container.classList.add('stagger');
+      Array.from(container.children).forEach((child, i) => {
+        child.style.setProperty('--d', `${Math.min(i * 0.07, 0.63).toFixed(2)}s`);
+      });
+    });
+  });
+
+  const staggerEls = $$('.stagger');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const staggerObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    staggerEls.forEach((el) => staggerObserver.observe(el));
+  } else {
+    staggerEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  /* 8c. INTERACTIVE CARD LIGHT + SUBTLE 3D TILT ========================== */
+  // Pointer-following highlight and a restrained tilt give containers depth
+  // without interfering with keyboard navigation or reduced-motion users.
+  if (finePointer && !reduceMotion) {
+    const interactiveCards = $$(
+      '.service-card, .member, .value, .mv__panel, .pillar, .policy-card, .contact__form'
+    );
+    interactiveCards.forEach((card) => {
+      let frame = null;
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = ((e.clientX - rect.left) / rect.width) * 100;
+        const py = ((e.clientY - rect.top) / rect.height) * 100;
+        card.style.setProperty('--px', `${px.toFixed(1)}%`);
+        card.style.setProperty('--py', `${py.toFixed(1)}%`);
+
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          const rotateX = (0.5 - py / 100) * 5;
+          const rotateY = (px / 100 - 0.5) * 5;
+          card.style.transform =
+            `perspective(1100px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-8px)`;
+          frame = null;
+        });
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (frame) { cancelAnimationFrame(frame); frame = null; }
+        card.style.transform = '';
+        card.style.removeProperty('--px');
+        card.style.removeProperty('--py');
+      });
+    });
   }
 
   /* 9. COUNTERS (only for factual figures stated on the page) ============ */
