@@ -23,6 +23,8 @@ Then open <http://127.0.0.1:4173/>. In VS Code, you can also run the
 - `assets/` - logos, icons, team portraits, and website photography
 - `policies/privacy.html` - privacy policy, including cookie use
 - `policies/accessibility.html` - accessibility statement
+- `sitemap.xml` and `robots.txt` - search engine discovery
+- On-page SEO: canonical URLs, Open Graph/Twitter tags, and JSON-LD structured data
 
 ## Live website
 
