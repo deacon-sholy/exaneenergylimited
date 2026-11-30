@@ -25,6 +25,12 @@ Then open <http://127.0.0.1:4173/>. In VS Code, you can also run the
 - `policies/cookies.html` - cookie policy
 - `policies/accessibility.html` - accessibility statement
 
+## Live website
+
+- Production: <https://exaneenergylimited.com> (`www` redirects to the apex domain)
+- Vercel project: `exaneenergylimited` (windekgroup team)
+- The `main` branch deploys to production automatically through the connected GitHub repository.
+
 ## Before publishing
 
 - Review the privacy, cookie, and accessibility pages for accuracy and have
