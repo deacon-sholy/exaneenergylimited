@@ -2,19 +2,20 @@
    EXANE ENERGY LIMITED — Site Script (Vanilla JavaScript)
    --------------------------------------------------------------------------
    1.  Config & helpers
-   2.  Preloader
-   3.  Header: scroll state, progress bar, back-to-top
-   4.  Mobile navigation
-   5.  Smooth scrolling & active section highlighting
-   6.  Hero slider
-   7.  Image loading & graceful fallbacks
-   8.  Scroll reveal (IntersectionObserver)
-   9.  Counters
-   10. Parallax
-   11. "Read More" toggle
-   12. Partnership CTA pointer glow
-   13. Contact form (validation + delivery)
-   14. Misc (footer year, lazy map)
+   2.  Cookie consent (real cookie, consent-aware map)
+   3.  Preloader
+   4.  Header: scroll state, progress bar, back-to-top
+   5.  Mobile navigation
+   6.  Smooth scrolling & active section highlighting
+   7.  Hero slider
+   8.  Image loading & graceful fallbacks
+   9.  Scroll reveal (IntersectionObserver)
+   10. Counters
+   11. Parallax
+   12. "Read More" toggle
+   13. Partnership CTA pointer glow
+   14. Contact form (validation + delivery)
+   15. Misc (footer year)
    ========================================================================== */
 
 (function () {
@@ -38,7 +39,118 @@
 
   document.documentElement.classList.add('js');
 
-  /* 2. PRELOADER ========================================================= */
+  /* 2. COOKIE CONSENT ==================================================== */
+  const COOKIE_NAME = 'exane_cookie_consent';
+  const COOKIE_DAYS = 365;
+  let cookieChoice = null;
+
+  function readCookie(name) {
+    const prefix = `${encodeURIComponent(name)}=`;
+    const part = document.cookie.split('; ').find((c) => c.startsWith(prefix));
+    return part ? decodeURIComponent(part.slice(prefix.length)) : null;
+  }
+
+  function writeCookie(name, value) {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    const expires = new Date(Date.now() + COOKIE_DAYS * 864e5).toUTCString();
+    document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; Expires=${expires}; Path=/; SameSite=Lax${secure}`;
+  }
+
+  const savedChoice = readCookie(COOKIE_NAME);
+  if (savedChoice === 'accepted' || savedChoice === 'rejected') cookieChoice = savedChoice;
+
+  const privacyHref = location.pathname.includes('/policies/') ? 'privacy.html' : 'policies/privacy.html';
+
+  const banner = document.createElement('aside');
+  banner.id = 'cookieConsent';
+  banner.className = 'cookie-consent';
+  banner.setAttribute('role', 'dialog');
+  banner.setAttribute('aria-modal', 'false');
+  banner.setAttribute('aria-labelledby', 'cookieTitle');
+  banner.setAttribute('aria-describedby', 'cookieDesc');
+  banner.hidden = true;
+  banner.innerHTML = `
+    <span class="cookie-consent__mark" aria-hidden="true">✦</span>
+    <div>
+      <h2 id="cookieTitle">Your cookie preferences</h2>
+      <p id="cookieDesc">We store one essential cookie to remember your choice. The interactive Google Map is only loaded if you allow optional cookies. <a href="${privacyHref}">Privacy Policy</a>.</p>
+      <div class="cookie-consent__actions">
+        <button type="button" class="cookie-consent__btn cookie-consent__btn--accept" data-cookie-choice="accepted">Accept all</button>
+        <button type="button" class="cookie-consent__btn cookie-consent__btn--reject" data-cookie-choice="rejected">Essential only</button>
+      </div>
+    </div>`;
+  document.body.appendChild(banner);
+
+  let bannerCloseTimer;
+  function openCookieBanner(focus = false) {
+    clearTimeout(bannerCloseTimer);
+    banner.hidden = false;
+    document.body.classList.add('cookie-open');
+    requestAnimationFrame(() => {
+      banner.classList.add('is-open');
+      if (focus) $('[data-cookie-choice="accepted"]', banner)?.focus();
+    });
+  }
+
+  function closeCookieBanner() {
+    banner.classList.remove('is-open');
+    document.body.classList.remove('cookie-open');
+    bannerCloseTimer = setTimeout(() => { banner.hidden = true; }, 350);
+  }
+
+  function maybeLoadMap() {
+    if (!mapFrame || !mapVisible || cookieChoice !== 'accepted') return;
+    if (mapFrame.getAttribute('src')) return;
+    mapFrame.src = mapFrame.dataset.src;
+  }
+
+  function applyMapConsent() {
+    if (!mapFrame) return;
+    const map = mapFrame.closest('.contact__map');
+    let notice = $('.contact__map__notice', map);
+
+    if (cookieChoice === 'accepted') {
+      if (notice) notice.remove();
+      map.classList.remove('is-blocked');
+      mapFrame.hidden = false;
+      maybeLoadMap();
+      return;
+    }
+
+    mapFrame.removeAttribute('src');
+    mapFrame.hidden = true;
+    map.classList.add('is-blocked');
+    if (!notice) {
+      notice = document.createElement('div');
+      notice.className = 'contact__map__notice';
+      notice.innerHTML = '<strong>Interactive map hidden</strong><span>Use Cookie Settings to allow map cookies and load it.</span>';
+      map.appendChild(notice);
+    }
+  }
+
+  function setCookieChoice(choice) {
+    cookieChoice = choice;
+    writeCookie(COOKIE_NAME, choice);
+    applyMapConsent();
+    closeCookieBanner();
+  }
+
+  banner.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cookie-choice]');
+    if (btn) setCookieChoice(btn.dataset.cookieChoice);
+  });
+
+  $$('.cookie-settings').forEach((btn) => {
+    btn.addEventListener('click', () => openCookieBanner(true));
+  });
+
+  const mapFrame = $('.contact__map iframe');
+  let mapVisible = false;
+
+  if (!cookieChoice) openCookieBanner();
+  applyMapConsent();
+
+  /* 3. PRELOADER ========================================================= */
   const preloader = $('#preloader');
   let preloaderDone = false;
 
@@ -522,11 +634,13 @@
   const year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
-  // Load the Google Map only when the contact section approaches the viewport
-  const mapFrame = $('.contact__map iframe');
+  // Load the Google Map only when it approaches the viewport AND cookies are allowed
   if (mapFrame) {
-    new IntersectionObserver(([entry], obs) => {
-      if (entry.isIntersecting) { mapFrame.src = mapFrame.dataset.src; obs.disconnect(); }
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        mapVisible = true;
+        maybeLoadMap();
+      }
     }, { rootMargin: '600px 0px' }).observe(mapFrame);
   }
 

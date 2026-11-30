@@ -19,10 +19,9 @@ Then open <http://127.0.0.1:4173/>. In VS Code, you can also run the
 
 - `index.html` - main website
 - `css/style.css` - layout, styling, and responsive behavior
-- `js/script.js` - navigation, animations, and contact form behavior
+- `js/script.js` - navigation, animations, contact form, and cookie consent
 - `assets/` - logos, icons, team portraits, and website photography
-- `policies/privacy.html` - privacy policy
-- `policies/cookies.html` - cookie policy
+- `policies/privacy.html` - privacy policy, including cookie use
 - `policies/accessibility.html` - accessibility statement
 
 ## Live website
@@ -33,8 +32,8 @@ Then open <http://127.0.0.1:4173/>. In VS Code, you can also run the
 
 ## Before publishing
 
-- Review the privacy, cookie, and accessibility pages for accuracy and have
-  legal or compliance advisers review them as appropriate.
+- Review the privacy and accessibility pages and the cookie consent banner for
+  accuracy, and have legal or compliance advisers review them as appropriate.
 - Confirm the company's contact details, map location, and website content.
 - The contact form submits through FormSubmit to `info@exaneenergylimited.com`.
   The recipient must confirm FormSubmit's activation email before submissions
