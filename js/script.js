@@ -123,7 +123,9 @@
     if (!notice) {
       notice = document.createElement('div');
       notice.className = 'contact__map__notice';
-      notice.innerHTML = '<strong>Interactive map hidden</strong><span>Use Cookie Settings to allow map cookies and load it.</span>';
+      notice.innerHTML = '<strong>Interactive map hidden</strong><span>The Google Map sets third-party cookies.</span>' +
+        '<button type="button" class="contact__map__allow">Allow map cookies</button>';
+      $('.contact__map__allow', notice).addEventListener('click', () => setCookieChoice('accepted'));
       map.appendChild(notice);
     }
   }
@@ -605,7 +607,6 @@
         }
         form.reset();
         showStatus('success', 'Thank you. Your message has been sent to Exane Energy Limited. Our team will get back to you shortly.');
-        window.alert('Thank you! Your message has been submitted successfully. Our team will get back to you shortly.');
       } catch (err) {
         const reason = err && err.name === 'AbortError'
           ? 'The mail service did not respond in time.'
@@ -621,7 +622,6 @@
           `Please <a href="${mailto}">send it by email</a>, email us directly at ` +
           `<a href="mailto:${COMPANY_EMAIL}">${COMPANY_EMAIL}</a>, or call ` +
           `<a href="tel:+2349032095767">+234 (0) 9032095767</a>.`);
-        window.alert(`Sorry, your message could not be sent (${reason}). Please email us at ${COMPANY_EMAIL}.`);
       } finally {
         clearTimeout(timeoutId);
         submitBtn.disabled = false;
