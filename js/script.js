@@ -39,6 +39,15 @@
 
   document.documentElement.classList.add('js');
 
+  // Keep the home page address clean: /index.html and #home both become /.
+  function cleanHomePath() {
+    return location.pathname.replace(/index\.html$/, '') + location.search;
+  }
+  if (/index\.html$/.test(location.pathname) || location.hash === '#home') {
+    const keepHash = location.hash && location.hash !== '#home' ? location.hash : '';
+    history.replaceState(null, '', cleanHomePath() + keepHash);
+  }
+
   /* 2. COOKIE CONSENT ==================================================== */
   const COOKIE_NAME = 'exane_cookie_consent';
   const COOKIE_DAYS = 365;
@@ -268,7 +277,7 @@
       const offset = id === '#home' ? 0 : header.offsetHeight - 10;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
-      history.replaceState(null, '', id);
+      history.replaceState(null, '', id === '#home' ? cleanHomePath() : id);
     });
   });
 
