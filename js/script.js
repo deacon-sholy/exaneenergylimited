@@ -56,8 +56,14 @@
     document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; Expires=${expires}; Path=/; SameSite=Lax${secure}`;
   }
 
-  const savedChoice = readCookie(COOKIE_NAME);
+  // Local storage backs up the cookie for browsers or previews that drop it.
+  function storeGet(key) { try { return localStorage.getItem(key); } catch (_) { return null; } }
+  function storeSet(key, value) { try { localStorage.setItem(key, value); } catch (_) { /* storage blocked */ } }
+
+  // The cookie holds 'accepted', 'rejected', or 'shown' (banner seen, no choice made).
+  const savedChoice = readCookie(COOKIE_NAME) || storeGet(COOKIE_NAME);
   if (savedChoice === 'accepted' || savedChoice === 'rejected') cookieChoice = savedChoice;
+  const bannerSeen = Boolean(savedChoice);
 
   const privacyHref = location.pathname.includes('/policies/') ? 'privacy.html' : 'policies/privacy.html';
 
@@ -133,6 +139,7 @@
   function setCookieChoice(choice) {
     cookieChoice = choice;
     writeCookie(COOKIE_NAME, choice);
+    storeSet(COOKIE_NAME, choice);
     applyMapConsent();
     closeCookieBanner();
   }
@@ -149,7 +156,13 @@
   const mapFrame = $('.contact__map iframe');
   let mapVisible = false;
 
-  if (!cookieChoice) openCookieBanner();
+  // Show the banner once per visitor. If they ignore it, optional content stays
+  // off and the map's own "Allow map cookies" button remains available.
+  if (!bannerSeen) {
+    openCookieBanner();
+    writeCookie(COOKIE_NAME, 'shown');
+    storeSet(COOKIE_NAME, 'shown');
+  }
   applyMapConsent();
 
   /* 3. PRELOADER ========================================================= */
