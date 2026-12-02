@@ -394,7 +394,12 @@
     img.src = url;
   }
   // Hero slides load immediately (first slide first); others when near view.
-  $$('.hero__bg').forEach(loadBg);
+  // The first slide loads now; the others wait until the page has loaded.
+  const heroBgs = $$('.hero__bg');
+  if (heroBgs[0]) loadBg(heroBgs[0]);
+  const loadOtherSlides = () => heroBgs.slice(1).forEach(loadBg);
+  if (document.readyState === 'complete') loadOtherSlides();
+  else window.addEventListener('load', loadOtherSlides, { once: true });
   const bgObserver = new IntersectionObserver((entries, obs) => {
     entries.forEach((e) => { if (e.isIntersecting) { loadBg(e.target); obs.unobserve(e.target); } });
   }, { rootMargin: '400px 0px' });
