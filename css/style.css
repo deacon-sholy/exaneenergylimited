@@ -2183,3 +2183,4 @@ body.cookie-open .back-to-top { opacity: 0; pointer-events: none; }
 
 /* Photos whose subject's face sits at the top-right (HSE & Partnership sections) */
 .img-frame img.focus-top-right { object-position: right top; transform-origin: right top; }
+.img-frame img.focus-face { object-position: center 20%; transform-origin: center top; }
